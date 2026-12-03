@@ -17,7 +17,8 @@
 - `numpy`：数值计算库，用于随机采样
 - `matplotlib.pyplot`：绘制损失与准确率曲线
 
-001
+<img width="319" height="155" alt="屏幕截图 2026-12-03 135058" src="https://github.com/user-attachments/assets/0c3d2938-5cd5-42c9-abd0-e5650c1f2e12" />
+
 
 ### 2. 设置超参数和设备
 
@@ -25,14 +26,16 @@
 - `epochs = 8`：训练轮次取 8 轮，配合子集采样控制总计算量
 - `device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')`：有 GPU 时启用 CUDA 加速，无 GPU 时回退 CPU
 
-002
+<img width="424" height="73" alt="屏幕截图 2026-12-03 135157" src="https://github.com/user-attachments/assets/6bfb3cab-c652-4b8e-a4e1-c8cba09feed0" />
+
 
 ### 3. 加载数据
 
 官方 Inception-v3 的标准输入为 299×299 三通道图像，因此先用 `transforms.Compose` 将 Fashion-MNIST 原始的 28×28 单通道图像缩放至 299×299、复制为三通道，并按 ImageNet 统计量做标准化，以匹配预训练权重的分布。
 分别下载训练集与测试集并自动应用上述变换。
 
-003
+<img width="548" height="300" alt="屏幕截图 2026-12-03 135456" src="https://github.com/user-attachments/assets/7a16663f-702a-46ac-912e-abf7226ba96e" />
+
 
 为控制训练成本，随机抽取 1/8 的训练集与 1/8 的测试集用于本次实验，固定随机种子保证结果可复现。
 
@@ -43,9 +46,11 @@
 加载 Inception-v3 官方模型与默认预训练权重，关闭辅助分类分支以简化训练与评估流程；冻结全部卷积骨干参数，仅将末端全连接层替换为输出 10 个类别的新线性层，优化器只更新分类头参数，从而把显存占用与计算量降到最低。
 使用 `summary` 打印模型结构。
 
-005
+<img width="577" height="144" alt="屏幕截图 2026-12-03 135650" src="https://github.com/user-attachments/assets/650fb1d9-e658-486f-bb62-92e0769ecfa0" />
 
-006
+
+<img width="453" height="209" alt="屏幕截图 2026-12-03 140123" src="https://github.com/user-attachments/assets/95ca717f-8d05-4cf6-85ed-7b44842808e5" />
+
 
 输出中可看到基础卷积单元与 InceptionA/B/C/D/E 模块交替堆叠，末端替换后的 Linear 层输出维度为 10；全模型约 2513 万参数，其中仅分类头约 2 万参数参与训练。
 
@@ -54,13 +59,16 @@
 建立列表记录每个 epoch 的测试准确率与平均损失，进入训练循环：切换 `model.train()`，将数据搬至 GPU，梯度清零后前向传播、计算交叉熵损失、反向传播并更新分类头参数。
 每轮训练结束后切换 `model.eval()`，在 `torch.no_grad()` 下关闭梯度计算，逐批累积测试损失与预测正确数量，最后计算本轮准确率与平均损失并输出。
 
-007
+<img width="401" height="443" alt="屏幕截图 2026-12-03 140151" src="https://github.com/user-attachments/assets/5d378066-8c44-4763-b5bd-0eb1f6a93991" />
 
-008
+
+<img width="374" height="422" alt="屏幕截图 2026-12-03 140932" src="https://github.com/user-attachments/assets/fb5dbb50-32bf-47c9-b3b1-44228098af74" />
+
 
 训练日志如下：
 
-009
+<img width="187" height="142" alt="屏幕截图 2026-12-03 140942" src="https://github.com/user-attachments/assets/bcaa7363-58c3-4587-9a83-c3d6126088c8" />
+
 
 ## 三、实验结果与分析
 
